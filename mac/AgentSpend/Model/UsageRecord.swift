@@ -44,7 +44,8 @@ struct UsageRecord: Sendable, Equatable {
     var isSubagent: Bool
 
     var project: String { (cwd as NSString?)?.lastPathComponent ?? "unknown" }
-    var totalTokens: Int { input + output + cacheWrite + cacheRead }
+    var promptTokens: Int { input + cacheWrite + cacheRead }
+    var totalTokens: Int { promptTokens + output }
 }
 
 /// Model IDs appear in both alias (`claude-haiku-4-5`) and dated
@@ -156,8 +157,20 @@ struct Estimator: Sendable {
     /// record whose model was swapped without its provider price correctly
     /// anyway, rather than relying on every call site to keep the two in step.
     func cost(_ r: UsageRecord) -> Double? {
+        guard let costs = tokenCosts(r) else { return nil }
+        return costs.inputAndOutput + costs.cacheWrite
+    }
+
+    func cacheWriteCost(_ r: UsageRecord) -> Double? {
+        tokenCosts(r)?.cacheWrite
+    }
+
+    private func tokenCosts(_ r: UsageRecord) -> (inputAndOutput: Double, cacheWrite: Double)? {
         guard let p = prices[r.model],
               let m = p.cache ?? pricing.cacheMultipliers(for: p.provider) else { return nil }
+        let longContext = p.longContext.flatMap { r.promptTokens > $0.threshold ? $0 : nil }
+        let inputRate = p.input * (longContext?.inputMultiplier ?? 1) / 1_000_000
+        let outputRate = p.output * (longContext?.outputMultiplier ?? 1) / 1_000_000
         // Split the write by TTL when the breakdown is present: the 1h premium
         // is 2x vs the 5m 1.25x, and Claude Code leans on 1h caching.
         let write: Double
@@ -166,10 +179,9 @@ struct Estimator: Sendable {
         } else {
             write = Double(r.cacheWrite5m) * m.write5m + Double(r.cacheWrite1h) * m.write1h
         }
-        return (Double(r.input) * p.input
-                + write * p.input
-                + Double(r.cacheRead) * p.input * m.read
-                + Double(r.output) * p.output) / 1_000_000.0
+        let inputAndOutput = (Double(r.input) + Double(r.cacheRead) * m.read) * inputRate
+            + Double(r.output) * outputRate
+        return (inputAndOutput, write * inputRate)
     }
 
     /// Replay the same token counts under a different model.

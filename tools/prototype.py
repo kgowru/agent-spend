@@ -165,10 +165,17 @@ def energy_wh(row, energy, tiers, bound="v", read_factor=None):
             + row["output"] * e_out) / 1000.0
 
 
-def cost_usd(row, prices, mult):
+def cost_usd(row, prices, cache_multipliers):
     p = prices.get(row["model"])
     if p is None:
         return None
+    mult = p.get("cache") or cache_multipliers[p["provider"]]
+    tier = p.get("longContext")
+    prompt = row["input"] + row["cacheRead"] + row["cacheWrite"]
+    input_rate, output_rate = p["input"], p["output"]
+    if tier and prompt > tier["threshold"]:
+        input_rate *= tier["inputMultiplier"]
+        output_rate *= tier["outputMultiplier"]
     # Split the write by TTL when the breakdown is present; the 1h premium is
     # 2x vs 1.25x, which is a real difference in Claude Code's usage pattern.
     w5, w1h = row["cacheWrite5m"], row["cacheWrite1h"]
@@ -176,10 +183,8 @@ def cost_usd(row, prices, mult):
         write = row["cacheWrite"] * mult["write5m"]
     else:
         write = w5 * mult["write5m"] + w1h * mult["write1h"]
-    return (row["input"] * p["input"]
-            + write * p["input"]
-            + row["cacheRead"] * p["input"] * mult["read"]
-            + row["output"] * p["output"]) / 1_000_000.0
+    return ((row["input"] + write + row["cacheRead"] * mult["read"]) * input_rate
+            + row["output"] * output_rate) / 1_000_000.0
 
 
 def main():

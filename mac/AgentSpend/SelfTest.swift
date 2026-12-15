@@ -423,7 +423,7 @@ struct SelfTest {
         var older = write; older.model = "gpt-5.5"
         close(est.cost(older) ?? -1, 0.0, 1e-9, "gpt-5.5 cache write is free")
 
-        // Cache reads are 0.1x input across the OpenAI catalogue.
+        // GPT-5.6 Sol bills cache reads at 0.1x input.
         var read = write
         read.cacheWrite = 0
         read.cacheRead = 1_000_000
@@ -436,6 +436,29 @@ struct SelfTest {
                                  cacheRead: 0, cwd: nil, gitBranch: nil, sessionId: nil,
                                  isSidechain: false, isSubagent: false)
         close(est.cost(claude) ?? -1, 10.0, 1e-9, "claude 1h cache write still bills at 2x")
+
+        var sol = write
+        sol.model = "gpt-6.2-sol"
+        sol.input = 1_000
+        sol.cacheWrite = 1_000
+        sol.cacheRead = 270_000
+        sol.output = 100
+        close(est.cost(sol) ?? -1, 0.0325, 1e-9, "Sol at 272k uses the standard short-context rate")
+        sol.cacheRead += 1
+        close(est.cost(sol) ?? -1, 0.0645002, 1e-9, "Sol above 272k prices the whole request at long-context rates")
+        close(est.cacheWriteCost(sol) ?? -1, 0.005, 1e-9, "cache write costs use the request's full prompt length")
+
+        var haiku = sol
+        haiku.model = "claude-haiku-5-5"
+        haiku.cacheRead = 98_000
+        close(est.cost(haiku) ?? -1, 0.001255, 1e-9, "Haiku at 100k uses the short-context rate")
+        haiku.cacheRead += 1
+        close(est.cost(haiku) ?? -1, 0.00627505, 1e-9, "Haiku above 100k applies the fivefold rate to the whole request")
+
+        read.model = "claude-fable-5-2"
+        close(est.cost(read) ?? -1, 0.20, 1e-9, "Fable 5.2 bills cached input at $0.20 per million")
+        read.model = "claude-sonnet-5-5"
+        close(est.cost(read) ?? -1, 0.10, 1e-9, "Sonnet 5.5 bills cached input at $0.10 per million")
 
         // Cache writes are a component of input_tokens, not an addition, so the
         // parser must subtract them. Billing them twice is 2.25x on GPT-5.6.

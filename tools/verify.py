@@ -33,7 +33,7 @@ def check(label, ok, detail=""):
 
 def main():
     energy, pricing, tiers, prices = load_resources()
-    mult = pricing["cacheMultipliers"]
+    cache_multipliers = pricing["cacheMultipliers"]
 
     # Raw scan, independent of prototype.parse
     payloads = defaultdict(set)      # message.id -> set of usage fingerprints
@@ -122,13 +122,17 @@ def main():
     print("\n5. Cost spot-check (hand-computed vs cost_usd)")
     row = max(a, key=lambda r: r["output"])
     p = prices[row["model"]]
+    mult = p.get("cache", cache_multipliers[p["provider"]])
     w5, w1h = row["cacheWrite5m"], row["cacheWrite1h"]
     write = (w5 * mult["write5m"] + w1h * mult["write1h"]) if (w5 + w1h) else \
         row["cacheWrite"] * mult["write5m"]
-    hand = (row["input"] * p["input"] + write * p["input"]
-            + row["cacheRead"] * p["input"] * mult["read"]
-            + row["output"] * p["output"]) / 1_000_000.0
-    got = cost_usd(row, prices, mult)
+    tier = p.get("longContext", {})
+    long_prompt = row["input"] + row["cacheRead"] + row["cacheWrite"] > tier.get("threshold", float("inf"))
+    input_tokens = row["input"] + write + row["cacheRead"] * mult["read"]
+    input_cost = input_tokens * p["input"] * (tier["inputMultiplier"] if long_prompt else 1)
+    output_cost = row["output"] * p["output"] * (tier["outputMultiplier"] if long_prompt else 1)
+    hand = (input_cost + output_cost) / 1_000_000.0
+    got = cost_usd(row, prices, cache_multipliers)
     check("hand-computed cost matches cost_usd", abs(hand - got) < 1e-12,
           f"{row['model']}: ${got:.6f}")
 

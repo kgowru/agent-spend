@@ -137,20 +137,12 @@ enum Recommender {
             $0.totals.cacheWrite > 0 && $0.usd > 1 && $0.totals.cacheEfficiency < 0.75
         }
         if let worst = churn.max(by: { $0.usd < $1.usd }) {
-            // Price the avoidable writes under the session's own model and
-            // vendor. The old form multiplied by a hardcoded $5/MTok — Opus's
-            // rate — which on a Codex session invents a saving outright, since
-            // OpenAI bills nothing at all to write a cache entry before GPT-5.6.
-            // That fabricated figure also drove `weight`, so it outranked real
-            // advice.
-            let avoidable = Int(Double(worst.totals.cacheWrite) * 0.4)
-            let probe = UsageRecord(
-                id: "", provider: worst.provider, timestamp: nil,
-                model: worst.models.first ?? "", input: 0, output: 0,
-                cacheWrite: avoidable, cacheWrite5m: 0, cacheWrite1h: 0,
-                cacheRead: 0, cwd: nil, gitBranch: nil, sessionId: nil,
-                isSidechain: false, isSubagent: false)
-            let wasted = estimator.cost(probe) ?? 0
+            // Use each request's model, retention and context tier before
+            // estimating the share of cache writes that could be avoided.
+            let writeCost = records.lazy.filter { $0.sessionId == worst.id }.reduce(0.0) {
+                $0 + (estimator.cacheWriteCost($1) ?? 0)
+            }
+            let wasted = writeCost * 0.4
             out.append(Recommendation(
                 id: "churn-\(worst.id)",
                 kind: .cacheChurn,

@@ -89,6 +89,12 @@ struct PricingModel: Decodable, Sendable {
         let write1h: Double
     }
 
+    struct LongContextPricing: Decodable, Sendable {
+        let threshold: Int
+        let inputMultiplier: Double
+        let outputMultiplier: Double
+    }
+
     struct Price: Decodable, Sendable {
         let id: String
         let provider: Provider
@@ -102,6 +108,7 @@ struct PricingModel: Decodable, Sendable {
         /// writes at GPT-5.6 having charged nothing at 5.5, so the terms are a
         /// property of the model, not just the vendor.
         var cache: CacheMultipliers?
+        var longContext: LongContextPricing?
     }
 
     struct UnknownModels: Decodable, Sendable {

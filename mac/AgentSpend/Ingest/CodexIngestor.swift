@@ -228,9 +228,14 @@ enum CodexIngestor {
             input: max(0, uncached),
             output: output,
             cacheWrite: cacheWrite,
-            // Codex reports one cache-write figure with no TTL split. Leaving
-            // the breakdown at zero makes `Estimator.cost` charge the whole
-            // amount at the model's single write rate, which is correct here.
+            // Codex reports one cache-write figure with no retention split, so
+            // the breakdown stays at zero and `Estimator.cost` charges the
+            // whole amount at `write5m`. For models with an extended 12-hour
+            // write rate (GPT-6.2/6.3 Astra) that is the 30-minute default, so
+            // an extended write would be under-billed by half. The rollout log
+            // gives nothing to tell the two apart, and every observed row has
+            // `cache_write_input_tokens == 0`, so the default is the stated
+            // assumption rather than a guess either way.
             cacheWrite5m: 0,
             cacheWrite1h: 0,
             cacheRead: cached,

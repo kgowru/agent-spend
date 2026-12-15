@@ -136,6 +136,20 @@
   },
   "models": [
     {
+      "id": "claude-fable-5-2",
+      "tier": "frontier-large",
+      "basis": "tier-proxy",
+      "confidence": "low",
+      "note": "Anthropic model family used as a tier proxy. https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "id": "claude-mythos-5-2",
+      "tier": "frontier-large",
+      "basis": "tier-proxy",
+      "confidence": "low",
+      "note": "Anthropic model family used as a tier proxy. https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
       "id": "claude-fable-5-1",
       "tier": "frontier-large",
       "basis": "tier-proxy",
@@ -198,6 +212,20 @@
       "confidence": "low"
     },
     {
+      "id": "claude-opus-4-1",
+      "tier": "frontier-large",
+      "basis": "tier-proxy",
+      "confidence": "low",
+      "note": "Anthropic model family used as a tier proxy. https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "id": "claude-opus-4",
+      "tier": "frontier-large",
+      "basis": "tier-proxy",
+      "confidence": "low",
+      "note": "Anthropic model family used as a tier proxy. https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
       "id": "claude-sonnet-5-5",
       "tier": "frontier-mid",
       "basis": "tier-proxy",
@@ -222,10 +250,38 @@
       "confidence": "low"
     },
     {
+      "id": "claude-sonnet-4",
+      "tier": "frontier-mid",
+      "basis": "tier-proxy",
+      "confidence": "low",
+      "note": "Anthropic model family used as a tier proxy. https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "tier": "frontier-small",
+      "basis": "tier-proxy",
+      "confidence": "low",
+      "note": "Anthropic model family used as a tier proxy. https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
       "id": "claude-haiku-4-5",
       "tier": "frontier-small",
       "basis": "tier-proxy",
       "confidence": "low"
+    },
+    {
+      "id": "gpt-6.3-astra",
+      "tier": "frontier-large",
+      "basis": "withheld",
+      "confidence": "none",
+      "note": "Energy withheld. OpenAI describes this as its flagship model and provides token pricing. Per-token energy is unavailable. https://developers.openai.com/api/docs/models/gpt-6.3-astra"
+    },
+    {
+      "id": "gpt-6.2-astra",
+      "tier": "frontier-large",
+      "basis": "withheld",
+      "confidence": "none",
+      "note": "OpenAI publishes token prices. Per-token energy is unavailable. https://developers.openai.com/api/docs/models/gpt-6.2-astra"
     },
     {
       "id": "gpt-6-astra",
@@ -233,6 +289,13 @@
       "basis": "withheld",
       "confidence": "none",
       "note": "Energy withheld. The tier here is inferred from price, and price does not track compute across vendors, so a number would be directionally unreliable rather than merely uncertain. Cost for this model is exact."
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "tier": "frontier-mid",
+      "basis": "withheld",
+      "confidence": "none",
+      "note": "Energy withheld. OpenAI provides token pricing for this model. Per-token energy is unavailable. https://developers.openai.com/api/docs/models/gpt-6.2-sol"
     },
     {
       "id": "gpt-6.1-sol",
@@ -247,6 +310,13 @@
       "basis": "withheld",
       "confidence": "none",
       "note": "Energy withheld. The tier here is inferred from price, and price does not track compute across vendors, so a number would be directionally unreliable rather than merely uncertain. Cost for this model is exact."
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "tier": "frontier-mid",
+      "basis": "withheld",
+      "confidence": "none",
+      "note": "OpenAI publishes token prices. Per-token energy is unavailable. https://developers.openai.com/api/docs/models/gpt-6.1-terra"
     },
     {
       "id": "gpt-6-luna",

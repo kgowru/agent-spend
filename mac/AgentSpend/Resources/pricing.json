@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "generated": "2026-10-05",
+  "generated": "2026-12-11",
   "currency": "USD",
   "unit": "per_million_tokens",
   "notes": [
@@ -10,7 +10,9 @@
     "Fable 5.1 and Mythos 5.1 read cache at 0.025x ($0.25/MTok), not 0.1x. Cache reads are ~95% of local token volume, so applying the vendor default to them is a 4x overcharge on almost the whole bill.",
     "Sonnet 5 is $2/$10. The increase to $3/$15 scheduled for 2026-09-01 was cancelled and the launch price made permanent.",
     "Opus 5.5 reads cache at 0.05x ($0.20/MTok), half the 0.1x vendor default.",
-    "GPT-6 models, like GPT-5.6, double their rates above 272K input tokens (output 1.5x). That long-context tier is not modeled here, so a Codex request past 272K is under-billed."
+    "OpenAI GPT-6 models listed here use 2x input and cache rates and 1.5x output rates above 272K input tokens. Claude Haiku 5.5 uses 5x rates above 100K input tokens. Both thresholds apply to the whole request.",
+    "Standard text token rates are used. GPT-5.6 long-context premiums and processing tiers such as Fast and Batch are outside this rate card.",
+    "Codex Auto-review has no single published Standard API rate. ChatGPT sign-ins receive free safety checks. https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan"
   ],
   "cacheMultipliers": {
     "claude": {
@@ -25,6 +27,34 @@
     }
   },
   "models": [
+    {
+      "id": "claude-fable-5-2",
+      "provider": "claude",
+      "input": 8,
+      "output": 40,
+      "tier": "frontier-large",
+      "confidence": "high",
+      "cache": {
+        "read": 0.025,
+        "write5m": 1.25,
+        "write1h": 2
+      },
+      "why": "Anthropic Standard cache hits cost $0.20 per million tokens. https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "id": "claude-mythos-5-2",
+      "provider": "claude",
+      "input": 8,
+      "output": 40,
+      "tier": "frontier-large",
+      "confidence": "high",
+      "cache": {
+        "read": 0.025,
+        "write5m": 1.25,
+        "write1h": 2
+      },
+      "why": "Anthropic Standard cache hits cost $0.20 per million tokens. https://platform.claude.com/docs/en/about-claude/pricing"
+    },
     {
       "id": "claude-fable-5-1",
       "provider": "claude",
@@ -125,12 +155,36 @@
       "confidence": "high"
     },
     {
+      "id": "claude-opus-4-1",
+      "provider": "claude",
+      "input": 15,
+      "output": 75,
+      "tier": "frontier-large",
+      "confidence": "high",
+      "why": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "id": "claude-opus-4",
+      "provider": "claude",
+      "input": 15,
+      "output": 75,
+      "tier": "frontier-large",
+      "confidence": "high",
+      "why": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
       "id": "claude-sonnet-5-5",
       "provider": "claude",
       "input": 2.0,
       "output": 10.0,
       "tier": "frontier-mid",
-      "confidence": "high"
+      "confidence": "high",
+      "cache": {
+        "read": 0.05,
+        "write5m": 1.25,
+        "write1h": 2.0
+      },
+      "why": "Anthropic Standard cache hits cost $0.10 per million tokens. https://platform.claude.com/docs/en/about-claude/pricing"
     },
     {
       "id": "claude-sonnet-5",
@@ -158,12 +212,73 @@
       "confidence": "medium"
     },
     {
+      "id": "claude-sonnet-4",
+      "provider": "claude",
+      "input": 3,
+      "output": 15,
+      "tier": "frontier-mid",
+      "confidence": "high",
+      "why": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "provider": "claude",
+      "input": 0.1,
+      "output": 0.5,
+      "tier": "frontier-small",
+      "confidence": "high",
+      "longContext": {
+        "threshold": 100000,
+        "inputMultiplier": 5,
+        "outputMultiplier": 5
+      },
+      "why": "Anthropic Standard rates rise to $0.50 input and $2.50 output per million tokens above 100,000 input tokens. https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
       "id": "claude-haiku-4-5",
       "provider": "claude",
       "input": 1.0,
       "output": 5.0,
       "tier": "frontier-small",
       "confidence": "high"
+    },
+    {
+      "id": "gpt-6.3-astra",
+      "provider": "codex",
+      "input": 8.0,
+      "output": 40.0,
+      "tier": "frontier-large",
+      "confidence": "high",
+      "cache": {
+        "read": 0.05,
+        "write5m": 1.25,
+        "write1h": 2.5
+      },
+      "longContext": {
+        "threshold": 272000,
+        "inputMultiplier": 2,
+        "outputMultiplier": 1.5
+      },
+      "why": "OpenAI Standard short-context rates per million tokens, verified 2026-12-11: $8 input, $40 output, $0.40 cached input. The cache write fields represent the $10 default 30-minute rate and $20 extended 12-hour rate. https://developers.openai.com/api/docs/models/gpt-6.3-astra"
+    },
+    {
+      "id": "gpt-6.2-astra",
+      "provider": "codex",
+      "input": 8,
+      "output": 40,
+      "tier": "frontier-large",
+      "confidence": "high",
+      "cache": {
+        "read": 0.05,
+        "write5m": 1.25,
+        "write1h": 2.5
+      },
+      "longContext": {
+        "threshold": 272000,
+        "inputMultiplier": 2,
+        "outputMultiplier": 1.5
+      },
+      "why": "OpenAI Standard token pricing, including 30-minute and 12-hour cache writes. https://developers.openai.com/api/docs/models/gpt-6.2-astra"
     },
     {
       "id": "gpt-6-astra",
@@ -177,7 +292,31 @@
         "write5m": 1.25,
         "write1h": 1.25
       },
+      "longContext": {
+        "threshold": 272000,
+        "inputMultiplier": 2,
+        "outputMultiplier": 1.5
+      },
       "why": "Published at $10/$50, cached input $1, cache writes $12.50."
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "provider": "codex",
+      "input": 2.0,
+      "output": 10.0,
+      "tier": "frontier-mid",
+      "confidence": "high",
+      "cache": {
+        "read": 0.05,
+        "write5m": 1.25,
+        "write1h": 2.5
+      },
+      "longContext": {
+        "threshold": 272000,
+        "inputMultiplier": 2,
+        "outputMultiplier": 1.5
+      },
+      "why": "OpenAI Standard short-context rates per million tokens, verified 2026-12-11: $2 input, $10 output, $0.10 cached input. The cache write fields represent the $2.50 default 30-minute rate and $5 extended 12-hour rate. https://developers.openai.com/api/docs/models/gpt-6.2-sol"
     },
     {
       "id": "gpt-6.1-sol",
@@ -190,6 +329,11 @@
         "read": 0.05,
         "write5m": 1.25,
         "write1h": 1.25
+      },
+      "longContext": {
+        "threshold": 272000,
+        "inputMultiplier": 2,
+        "outputMultiplier": 1.5
       },
       "why": "Cached input is $0.10/MTok, half of GPT-6 Sol's 0.1x."
     },
@@ -204,7 +348,31 @@
         "read": 0.1,
         "write5m": 1.25,
         "write1h": 1.25
+      },
+      "longContext": {
+        "threshold": 272000,
+        "inputMultiplier": 2,
+        "outputMultiplier": 1.5
       }
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "provider": "codex",
+      "input": 1,
+      "output": 5,
+      "tier": "frontier-mid",
+      "confidence": "high",
+      "cache": {
+        "read": 0.05,
+        "write5m": 1.25,
+        "write1h": 2.5
+      },
+      "longContext": {
+        "threshold": 272000,
+        "inputMultiplier": 2,
+        "outputMultiplier": 1.5
+      },
+      "why": "OpenAI Standard token pricing, including 30-minute and 12-hour cache writes. https://developers.openai.com/api/docs/models/gpt-6.1-terra"
     },
     {
       "id": "gpt-6-luna",
@@ -216,8 +384,14 @@
       "cache": {
         "read": 0.1,
         "write5m": 1.25,
-        "write1h": 1.25
-      }
+        "write1h": 2.5
+      },
+      "longContext": {
+        "threshold": 272000,
+        "inputMultiplier": 2,
+        "outputMultiplier": 1.5
+      },
+      "why": "OpenAI Standard token pricing, including 30-minute and 12-hour cache writes. https://developers.openai.com/api/docs/pricing"
     },
     {
       "id": "gpt-5.6-sol",
